@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#18202f" />
+    <meta
+      name="description"
+      content="App local para registrar habitos, salud emocional, rutina, tesis y actividad diaria."
+    />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>Seguimiento Personal Diario</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Seguimiento personal</p>
+          <h1>Registro diario</h1>
+        </div>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar tema">
+          <span id="themeLabel">Claro</span>
+        </button>
+      </header>
+
+      <main>
+        <section class="hero-panel">
+          <div>
+            <p class="today-label">Hoy</p>
+            <h2 id="todayDate">Cargando fecha...</h2>
+            <p id="humanMessage">Hoy no necesitas hacerlo perfecto, solo registrar.</p>
+          </div>
+          <div class="score-ring" aria-label="Cumplimiento diario">
+            <span id="dailyScore">0%</span>
+            <small>Cumplimiento</small>
+          </div>
+        </section>
+
+        <nav class="tabs" aria-label="Navegacion principal">
+          <button class="tab-button active" type="button" data-target="todayView">Hoy</button>
+          <button class="tab-button" type="button" data-target="summaryView">Semana</button>
+          <button class="tab-button" type="button" data-target="historyView">Historial</button>
+        </nav>
+
+        <section class="view active" id="todayView" aria-labelledby="registro-title">
+          <form id="dailyForm" class="form-grid">
+            <input type="hidden" id="entryDate" name="date" />
+
+            <section class="card full">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">Checklist</p>
+                  <h2 id="registro-title">Rutina del dia</h2>
+                </div>
+                <span class="pill" id="checklistCount">0/10</span>
+              </div>
+              <div class="checklist" id="checklistContainer"></div>
+            </section>
+
+            <section class="card full">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">Numeros</p>
+                  <h2>Mediciones</h2>
+                </div>
+              </div>
+              <div class="metrics-grid" id="metricsContainer"></div>
+            </section>
+
+            <section class="card full">
+              <label class="field-label" for="comment">Comentario del dia</label>
+              <textarea
+                id="comment"
+                name="comment"
+                rows="4"
+                placeholder="Que paso hoy? Algo que quieras recordar..."
+              ></textarea>
+            </section>
+
+            <section class="status-grid full" id="statusCards" aria-live="polite"></section>
+
+            <section class="actions full">
+              <button class="primary" type="submit">Guardar dia</button>
+              <button class="secondary" id="clearForm" type="button">Limpiar formulario</button>
+              <button class="secondary" id="exportCsv" type="button">Exportar CSV</button>
+              <button class="secondary" id="goSummary" type="button">Ver resumen semanal</button>
+            </section>
+
+            <section class="card full sheet-card">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">Google Sheets</p>
+                  <h2>Conexion opcional</h2>
+                </div>
+                <span class="pill" id="sheetStatus">No conectado</span>
+              </div>
+              <div class="sheet-actions">
+                <button class="secondary" id="syncToday" type="button">Enviar hoy a Sheets</button>
+                <button class="secondary" id="toggleSheetConfig" type="button">Editar conexion</button>
+              </div>
+              <div class="sheet-config" id="sheetConfig" hidden>
+                <label class="field-label" for="sheetUrl">URL de Apps Script</label>
+                <input
+                  id="sheetUrl"
+                  class="sheet-url"
+                  type="password"
+                  inputmode="url"
+                  autocomplete="off"
+                  placeholder="https://script.google.com/macros/s/.../exec"
+                />
+                <div class="sheet-actions">
+                  <button class="secondary" id="saveSheetUrl" type="button">Guardar URL</button>
+                  <button class="secondary danger-action" id="disconnectSheet" type="button">Desconectar</button>
+                </div>
+              </div>
+              <p class="help-text">
+                LocalStorage queda como respaldo. Si esta conectado, Guardar dia tambien envia a Sheets.
+              </p>
+            </section>
+          </form>
+        </section>
+
+        <section class="view" id="summaryView" aria-labelledby="summary-title">
+          <section class="card full">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Ultimos 7 dias</p>
+                <h2 id="summary-title">Resumen semanal</h2>
+              </div>
+              <span class="pill" id="summaryRange">Sin datos</span>
+            </div>
+            <div class="summary-grid" id="summaryCards"></div>
+          </section>
+          <section class="card full">
+            <h2>Lectura rapida</h2>
+            <div class="insights" id="weeklyInsights"></div>
+          </section>
+        </section>
+
+        <section class="view" id="historyView" aria-labelledby="history-title">
+          <section class="card full">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Registros guardados</p>
+                <h2 id="history-title">Historial</h2>
+              </div>
+              <span class="pill" id="recordCount">0 dias</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Sueño</th>
+                    <th>Gym</th>
+                    <th>Tesis</th>
+                    <th>Celular</th>
+                    <th>Dolor</th>
+                    <th>Ansiedad</th>
+                    <th>Energia</th>
+                    <th>Comentario</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="historyTable"></tbody>
+              </table>
+            </div>
+            <p class="empty-state" id="emptyHistory">Aun no hay registros. Un dia malo no rompe el sistema.</p>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

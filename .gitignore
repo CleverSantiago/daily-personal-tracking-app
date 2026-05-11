@@ -1,0 +1,18 @@
+# Local OS/editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Exported personal data backups
+data/exportaciones/*.csv
+data/exportaciones/*.xlsx
+
+# Google Drive local shortcuts to private Sheets
+database/*.gsheet
+
+# Local private notes with deployment URLs/tokens
+docs/APUNHTES_APP_SCRIPT.txt
+
+# Temporary files
+*.tmp
+*.log

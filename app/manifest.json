@@ -1,0 +1,19 @@
+{
+  "name": "Seguimiento Personal Diario",
+  "short_name": "Seguimiento",
+  "description": "App local para registrar rutina, habitos, tesis, gym, salud emocional y dolor de cabeza.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#141820",
+  "theme_color": "#18202f",
+  "orientation": "portrait-primary",
+  "lang": "es-PE",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
