@@ -128,6 +128,12 @@ Cuando termine la publicacion, GitHub Pages dara una URL parecida a:
 https://TU_USUARIO.github.io/daily-personal-tracking-app/
 ```
 
+En este proyecto, la URL publicada es:
+
+```text
+https://cleversantiago.github.io/daily-personal-tracking-app/
+```
+
 Abre esa URL desde tu celular.
 
 ## Paso 5: conectar Sheets desde el celular

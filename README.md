@@ -128,3 +128,9 @@ Para usarla desde el celular con GitHub Pages, revisa:
 ```text
 docs/CELULAR_GITHUB_PAGES.md
 ```
+
+URL publicada:
+
+```text
+https://cleversantiago.github.io/daily-personal-tracking-app/
+```
