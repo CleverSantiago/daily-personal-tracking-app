@@ -31,6 +31,25 @@ La aplicacion funciona sin internet porque todo el codigo esta en archivos local
 
 Si vuelves a guardar el mismo dia, el registro se actualiza.
 
+## Ver dashboard
+
+La pestaña `Dash` es la vista rapida de la app.
+
+Muestra:
+
+- Racha de registro.
+- Si hoy ya fue guardado.
+- Cumplimiento semanal.
+- Minutos de tesis de los ultimos 7 dias.
+- Dias de gym.
+- Promedio de sueño.
+- Promedio de ansiedad.
+- Promedio de dolor de cabeza.
+- Barras de cumplimiento diario.
+- Consistencia semanal de habitos principales.
+
+Usa `Registrar hoy` para ir directo al formulario.
+
 ## Ver resumen semanal
 
 Entra a la pestaña `Semana`. Veras los ultimos 7 dias:

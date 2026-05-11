@@ -100,6 +100,7 @@ function bindEvents() {
   $("#clearForm").addEventListener("click", clearCurrentForm);
   $("#exportCsv").addEventListener("click", exportCsv);
   $("#goSummary").addEventListener("click", () => showView("summaryView"));
+  $("#goTodayFromDash").addEventListener("click", () => showView("todayView"));
   $("#themeToggle").addEventListener("click", toggleTheme);
   $("#saveSheetUrl").addEventListener("click", saveSheetUrl);
   $("#syncToday").addEventListener("click", syncTodayToSheets);
@@ -256,6 +257,7 @@ function clearCurrentForm() {
 
 function renderAll() {
   updateLiveStatus();
+  renderDashboard();
   renderSummary();
   renderHistory();
 }
@@ -331,10 +333,94 @@ function getLastSevenDaysEntries() {
   });
 }
 
-function renderSummary() {
-  const entries = getLastSevenDaysEntries();
-  const count = entries.length;
-  const totals = entries.reduce(
+function getLastSevenDateKeys() {
+  const today = new Date(`${getTodayKey()}T12:00:00`);
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() - (6 - index));
+    return toDateKey(date);
+  });
+}
+
+function toDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function renderDashboard() {
+  const entries = sortEntries(readEntries());
+  const weekEntries = getLastSevenDaysEntries();
+  const todayEntry = entries.find((entry) => entry.date === getTodayKey());
+  const weekCount = weekEntries.length;
+  const weekTotals = getWeeklyTotals(weekEntries);
+  const avgCompliance = avg(weekTotals.compliance, weekCount);
+  const avgSleep = avg(weekTotals.sleepHours, weekCount);
+  const avgAnxiety = avg(weekTotals.anxiety, weekCount);
+  const avgHeadache = avg(weekTotals.headache, weekCount);
+
+  const cards = [
+    {
+      label: "Racha de registro",
+      value: `${calculateStreak(entries)} dias`,
+      level: calculateStreak(entries) >= 5 ? "good" : calculateStreak(entries) >= 2 ? "warn" : "bad",
+    },
+    {
+      label: "Hoy guardado",
+      value: todayEntry ? "Si" : "No",
+      level: todayEntry ? "good" : "warn",
+    },
+    {
+      label: "Cumplimiento semana",
+      value: `${avgCompliance}%`,
+      level: avgCompliance >= 70 ? "good" : avgCompliance >= 50 ? "warn" : "bad",
+    },
+    {
+      label: "Tesis ultimos 7 dias",
+      value: `${weekTotals.thesisMinutes} min`,
+      level: weekTotals.thesisMinutes >= 200 ? "good" : weekTotals.thesisMinutes >= 80 ? "warn" : "bad",
+    },
+    {
+      label: "Gym semana",
+      value: `${weekTotals.gymDays} dias`,
+      level: weekTotals.gymDays >= 3 ? "good" : weekTotals.gymDays >= 1 ? "warn" : "bad",
+    },
+    {
+      label: "Promedio sueño",
+      value: `${avgSleep} h`,
+      level: avgSleep >= 7 ? "good" : avgSleep >= 5.5 ? "warn" : "bad",
+    },
+    {
+      label: "Ansiedad promedio",
+      value: avgAnxiety,
+      level: avgAnxiety >= 7 ? "bad" : avgAnxiety >= 5 ? "warn" : "good",
+    },
+    {
+      label: "Dolor promedio",
+      value: avgHeadache,
+      level: avgHeadache >= 7 ? "bad" : avgHeadache >= 5 ? "warn" : "good",
+    },
+  ];
+
+  $("#dashCards").innerHTML = cards
+    .map(
+      (card) => `
+        <article class="dash-card ${card.level}">
+          <strong>${card.value}</strong>
+          <span>${card.label}</span>
+        </article>
+      `,
+    )
+    .join("");
+
+  renderDashboardTrend(entries);
+  renderDashboardHabits(weekEntries);
+  renderDashboardInsights(todayEntry, weekTotals, weekCount, avgCompliance);
+}
+
+function getWeeklyTotals(entries) {
+  return entries.reduce(
     (acc, entry) => {
       const m = entry.metrics || {};
       acc.thesisMinutes += m.thesisMinutes || 0;
@@ -358,6 +444,120 @@ function renderSummary() {
       compliance: 0,
     },
   );
+}
+
+function calculateStreak(entries) {
+  if (!entries.length) return 0;
+
+  const registered = new Set(entries.map((entry) => entry.date));
+  const latest = entries[entries.length - 1].date;
+  const cursor = new Date(`${latest}T12:00:00`);
+  let streak = 0;
+
+  while (registered.has(toDateKey(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  return streak;
+}
+
+function renderDashboardTrend(entries) {
+  const byDate = new Map(entries.map((entry) => [entry.date, entry]));
+  const rows = getLastSevenDateKeys().map((dateKey) => {
+    const entry = byDate.get(dateKey);
+    const value = entry?.dailyCompliance ?? 0;
+    const level = value >= 70 ? "good" : value >= 50 ? "warn" : value > 0 ? "bad" : "";
+
+    return `
+      <div class="trend-row">
+        <div class="trend-meta">
+          <span>${formatDateShort(dateKey)}</span>
+          <span>${entry ? `${value}%` : "sin registro"}</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill ${level}" style="--value: ${value}%"></div>
+        </div>
+      </div>
+    `;
+  });
+
+  $("#dashTrend").innerHTML = rows.join("");
+}
+
+function renderDashboardHabits(entries) {
+  if (!entries.length) {
+    $("#dashHabitBars").innerHTML = `<article class="insight warn">Aun no hay registros esta semana.</article>`;
+    return;
+  }
+
+  const priorityHabits = [
+    "sleepBefore2330",
+    "wentGym",
+    "didMobility",
+    "attendedClasses",
+    "workedThesis",
+    "focusedWork",
+    "noPhoneAbuse",
+    "drankWater",
+  ];
+
+  $("#dashHabitBars").innerHTML = priorityHabits
+    .map((habitId) => {
+      const habit = checklistItems.find((item) => item.id === habitId);
+      const checked = entries.filter((entry) => entry.checklist?.[habitId]).length;
+      const percent = Math.round((checked / entries.length) * 100);
+      const level = percent >= 70 ? "good" : percent >= 45 ? "warn" : "bad";
+
+      return `
+        <div class="habit-row">
+          <div class="habit-meta">
+            <span>${habit.label}</span>
+            <span>${percent}%</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill ${level}" style="--value: ${percent}%"></div>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function renderDashboardInsights(todayEntry, totals, count, avgCompliance) {
+  const insights = [];
+
+  if (!todayEntry) {
+    insights.push({ level: "warn", text: "Hoy todavia no esta guardado. Primero registra, despues ajustas." });
+  }
+
+  if (count && avgCompliance >= 70) {
+    insights.push({ level: "good", text: "La semana viene estable. Mantener el sistema vale mas que hacerlo perfecto." });
+  } else if (count) {
+    insights.push({ level: "warn", text: "El foco de la semana es recuperar ritmo sin sobrecargar el dia." });
+  }
+
+  if (totals.highPhoneDays >= 3) {
+    insights.push({ level: "bad", text: "El celular esta alto varios dias. Conviene poner una barrera concreta esta semana." });
+  }
+
+  if (totals.thesisMinutes < 80 && count) {
+    insights.push({ level: "warn", text: "La tesis necesita bloques pequenos pero repetidos. Apunta a 40 minutos por dia util." });
+  }
+
+  if (!insights.length) {
+    insights.push({ level: "good", text: "El tablero esta limpio. Sigue registrando para detectar patrones reales." });
+  }
+
+  $("#dashInsights").innerHTML = insights
+    .map((item) => `<article class="insight ${item.level}">${item.text}</article>`)
+    .join("");
+}
+
+function renderSummary() {
+  const entries = getLastSevenDaysEntries();
+  const count = entries.length;
+  const totals = getWeeklyTotals(entries);
 
   $("#summaryRange").textContent = count ? `${count} de 7 dias` : "Sin datos";
 

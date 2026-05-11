@@ -37,9 +37,10 @@ No necesita internet, servidor, base de datos ni cuentas externas.
 1. Abre `app/index.html` con Chrome.
 2. Llena el registro del dia.
 3. Presiona `Guardar dia`.
-4. Revisa la vista `Semana` para ver el resumen de los ultimos 7 dias.
-5. Revisa la vista `Historial` para consultar o eliminar registros.
-6. Usa `Exportar CSV` para descargar un archivo compatible con Excel o Google Sheets.
+4. Revisa `Dash` para una lectura rapida del sistema.
+5. Revisa la vista `Semana` para ver el resumen de los ultimos 7 dias.
+6. Revisa la vista `Historial` para consultar o eliminar registros.
+7. Usa `Exportar CSV` para descargar un archivo compatible con Excel o Google Sheets.
 
 ## Guardado en Google Sheets
 

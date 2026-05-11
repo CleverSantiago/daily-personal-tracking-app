@@ -38,12 +38,53 @@
         </section>
 
         <nav class="tabs" aria-label="Navegacion principal">
-          <button class="tab-button active" type="button" data-target="todayView">Hoy</button>
+          <button class="tab-button active" type="button" data-target="dashView">Dash</button>
+          <button class="tab-button" type="button" data-target="todayView">Hoy</button>
           <button class="tab-button" type="button" data-target="summaryView">Semana</button>
           <button class="tab-button" type="button" data-target="historyView">Historial</button>
         </nav>
 
-        <section class="view active" id="todayView" aria-labelledby="registro-title">
+        <section class="view active" id="dashView" aria-labelledby="dash-title">
+          <section class="card full">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Vista rapida</p>
+                <h2 id="dash-title">Dashboard</h2>
+              </div>
+              <button class="mini-action" id="goTodayFromDash" type="button">Registrar hoy</button>
+            </div>
+            <div class="dashboard-grid" id="dashCards"></div>
+          </section>
+
+          <section class="dashboard-layout">
+            <article class="card">
+              <div class="section-heading compact">
+                <div>
+                  <p class="eyebrow">Ultimos 7 dias</p>
+                  <h2>Cumplimiento</h2>
+                </div>
+              </div>
+              <div class="trend-list" id="dashTrend"></div>
+            </article>
+
+            <article class="card">
+              <div class="section-heading compact">
+                <div>
+                  <p class="eyebrow">Habitos</p>
+                  <h2>Consistencia semanal</h2>
+                </div>
+              </div>
+              <div class="habit-bars" id="dashHabitBars"></div>
+            </article>
+          </section>
+
+          <section class="card full">
+            <h2>Lectura del sistema</h2>
+            <div class="insights" id="dashInsights"></div>
+          </section>
+        </section>
+
+        <section class="view" id="todayView" aria-labelledby="registro-title">
           <form id="dailyForm" class="form-grid">
             <input type="hidden" id="entryDate" name="date" />
 

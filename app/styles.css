@@ -188,7 +188,7 @@ h2 {
   top: 0;
   z-index: 10;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
   margin: 16px 0;
   padding: 8px;
@@ -240,6 +240,10 @@ h2 {
   margin-bottom: 14px;
 }
 
+.section-heading.compact {
+  margin-bottom: 10px;
+}
+
 .pill {
   display: inline-flex;
   min-height: 32px;
@@ -256,6 +260,18 @@ h2 {
 .pill.connected {
   background: color-mix(in srgb, var(--good) 16%, transparent);
   color: var(--good);
+}
+
+.mini-action {
+  min-height: 36px;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary-strong);
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 900;
+  padding: 0 12px;
 }
 
 .checklist {
@@ -350,6 +366,7 @@ textarea:focus {
 
 .status-card,
 .summary-card,
+.dash-card,
 .insight {
   border: 1px solid var(--line);
   border-left: 5px solid var(--primary);
@@ -359,13 +376,15 @@ textarea:focus {
 }
 
 .status-card strong,
-.summary-card strong {
+.summary-card strong,
+.dash-card strong {
   display: block;
   font-size: 1.15rem;
 }
 
 .status-card span,
 .summary-card span,
+.dash-card span,
 .insight {
   color: var(--muted);
   line-height: 1.35;
@@ -373,20 +392,89 @@ textarea:focus {
 
 .status-card.good,
 .summary-card.good,
+.dash-card.good,
 .insight.good {
   border-left-color: var(--good);
 }
 
 .status-card.warn,
 .summary-card.warn,
+.dash-card.warn,
 .insight.warn {
   border-left-color: var(--warn);
 }
 
 .status-card.bad,
 .summary-card.bad,
+.dash-card.bad,
 .insight.bad {
   border-left-color: var(--bad);
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dashboard-layout {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.dash-card strong {
+  margin-bottom: 4px;
+  font-size: 1.3rem;
+}
+
+.trend-list,
+.habit-bars {
+  display: grid;
+  gap: 10px;
+}
+
+.trend-row,
+.habit-row {
+  display: grid;
+  gap: 7px;
+}
+
+.trend-meta,
+.habit-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.bar-track {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.bar-fill {
+  width: var(--value, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+
+.bar-fill.good {
+  background: var(--good);
+}
+
+.bar-fill.warn {
+  background: var(--warn);
+}
+
+.bar-fill.bad {
+  background: var(--bad);
 }
 
 .actions {
@@ -553,8 +641,13 @@ td {
 
   .metrics-grid,
   .summary-grid,
-  .status-grid {
+  .status-grid,
+  .dashboard-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .dashboard-layout {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   }
 
   .actions {
@@ -581,7 +674,8 @@ td {
   }
 
   .metrics-grid,
-  .summary-grid {
+  .summary-grid,
+  .dashboard-grid {
     grid-template-columns: 1fr;
   }
 
