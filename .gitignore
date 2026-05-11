@@ -16,3 +16,6 @@ docs/APUNHTES_APP_SCRIPT.txt
 # Temporary files
 *.tmp
 *.log
+
+# Local portable tools
+tools/
